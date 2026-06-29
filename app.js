@@ -87,14 +87,17 @@ function renderList() {
         }
         html += `<div class="address">${escHtml(p.endereco)}</div>`;
         if (p.telefone) {
-            html += `<div class="phone">Tel: ${escHtml(p.telefone)}</div>`;
+            html += `<div class="phone">${formatPhoneLinks(p.telefone)}</div>`;
         }
         if (p._distance != null && referencePoint) {
             html += `<div class="distance">${p._distance.toFixed(1)} km</div>`;
         }
 
         card.innerHTML = html;
-        card.addEventListener('click', () => selectProvider(p, card));
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('a')) return;
+            selectProvider(p, card);
+        });
         list.appendChild(card);
     });
 
@@ -110,10 +113,10 @@ function renderMap() {
         const marker = L.marker([p.lat, p.lng]);
         marker.bindPopup(`
             <div class="popup-name">${escHtml(p.nome)}</div>
-            <div class="popup-detail">${escHtml(p.detalhes)}</div>
+            <div class="popup-specialties">${escHtml(truncate(p.detalhes, 80))}</div>
             <div class="popup-detail">${escHtml(p.endereco)}</div>
-            ${p.telefone ? `<div class="popup-detail">Tel: ${escHtml(p.telefone)}</div>` : ''}
-        `);
+            ${p.telefone ? `<div class="popup-phone">${formatPhoneLinks(p.telefone)}</div>` : ''}
+        `, { maxWidth: 280 });
         marker.providerData = p;
         markerCluster.addLayer(marker);
     });
@@ -187,6 +190,15 @@ function bindEvents() {
         if (e.key === 'Enter') handleRadiusSearch();
     });
 
+    document.getElementById('cep-input').addEventListener('input', e => {
+        let val = e.target.value.replace(/\D/g, '');
+        if (val.length > 8) val = val.substring(0, 8);
+        if (val.length > 5) {
+            val = val.substring(0, 5) + '-' + val.substring(5);
+        }
+        e.target.value = val;
+    });
+
     document.getElementById('clear-radius').addEventListener('click', () => {
         referencePoint = null;
         document.getElementById('cep-input').value = '';
@@ -255,6 +267,21 @@ async function geocodeCep(cep) {
     }
 
     return null;
+}
+
+function formatPhoneLinks(phoneStr) {
+    const phones = phoneStr.split(/\s{2,}|;|\//).map(p => p.trim()).filter(Boolean);
+    return phones.map(phone => {
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 8) return escHtml(phone);
+        const fullNumber = digits.length <= 9 ? '55' + digits : (digits.length <= 11 ? '55' + digits : digits);
+        const isWhatsApp = digits.length >= 10 && (digits.startsWith('9') || (digits.length >= 11 && digits.charAt(digits.length === 11 ? 2 : 4) === '9'));
+        let html = `<a href="tel:+${fullNumber}" class="phone-link">${escHtml(phone)}</a>`;
+        if (isWhatsApp) {
+            html += ` <a href="https://wa.me/${fullNumber}" class="whatsapp-link" target="_blank" title="WhatsApp">📱</a>`;
+        }
+        return html;
+    }).join(' | ');
 }
 
 function haversine(lat1, lon1, lat2, lon2) {
