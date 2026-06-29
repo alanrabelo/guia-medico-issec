@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Médico ISSEC</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Guia Médico ISSEC</h1>
+            <p class="subtitle">Rede Credenciada - Ceará</p>
+        </div>
+    </header>
+
+    <main>
+        <aside class="sidebar">
+            <div class="filters">
+                <div class="search-box">
+                    <input type="text" id="search" placeholder="Buscar por nome, especialidade ou cidade..." />
+                </div>
+
+                <div class="filter-row">
+                    <select id="city-filter">
+                        <option value="">Todas as cidades</option>
+                    </select>
+                </div>
+
+                <div class="radius-filter">
+                    <h3>Filtrar por proximidade</h3>
+                    <div class="radius-inputs">
+                        <input type="text" id="cep-input" placeholder="CEP (ex: 60150162)" maxlength="9" />
+                        <select id="radius-select">
+                            <option value="5">5 km</option>
+                            <option value="10" selected>10 km</option>
+                            <option value="20">20 km</option>
+                            <option value="30">30 km</option>
+                            <option value="50">50 km</option>
+                            <option value="100">100 km</option>
+                        </select>
+                        <button id="radius-btn">Buscar</button>
+                    </div>
+                    <button id="clear-radius" class="clear-btn" style="display:none">Limpar filtro de proximidade</button>
+                </div>
+            </div>
+
+            <div class="results-info">
+                <span id="results-count">0 resultados</span>
+            </div>
+
+            <div class="provider-list" id="provider-list"></div>
+            <button id="load-more" class="load-more-btn" style="display:none">Carregar mais</button>
+        </aside>
+
+        <section class="map-container">
+            <div id="map"></div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
